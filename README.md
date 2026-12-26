@@ -120,6 +120,8 @@ Choose a distinct engineering tag. Keep your own RSA-4096 PEM outside the reposi
 
 ```powershell
 & $py pipeline.py "$W\donor" "$W\bsp" "$W\kit" $tools $clang "$W\custom" --key $env:PSYCHE_AVB_KEY --tag ENG1052 --notes $env:PSYCHE_NOTES
+if ($LASTEXITCODE -ne 0) { throw 'Custom build failed' }
+& $py verify_custom.py "$W\custom\full" ENG1052 $env:PSYCHE_NOTES
 ```
 
 `sign.py` creates fresh vbmeta_system and vbmeta with SHA256_RSA4096, verifies the chained public key and reports its digest. A new signing identity changes the package. This profile uses rollback indices 0 and 1685577600. Do not lower a device's existing rollback floor. 自签版仅生成候选包，保数据升级和实机刷入需要另行确认。

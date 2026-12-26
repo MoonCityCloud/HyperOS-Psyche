@@ -20,9 +20,30 @@ The tested reference build used the original venice OTA and board inputs exporte
 | ZIP64 | 37 entries, 23 images, 10,090,103,823 bytes |
 | Archive SHA-256 | `e5dff4ebb50229dcde5b860dfbbeba1a5a4ae0d0cb4e19074d1259faebb9b056` |
 
-另用一次性 RSA-4096 测试密钥执行 `sign.py`，两级签名和镜像验证通过。没有将测试密钥写入仓库。未进行自签包实机升级、全量固件刷写、清除数据或回锁测试。本次也没有重新从头编译整个内核、Recovery 或五个硬件镜像。
+## 自签包验证 / Independent signing test
 
-A separate ephemeral RSA-4096 test of `sign.py` created and verified both vbmeta images. This was an offline signing test. No device flash, wipe, relock or data-preserving upgrade was performed. The kernel and recovery were not rebuilt from scratch during this verification. Core assembly retains five hardware images. A successful compile or digest check is insufficient to establish hardware compatibility on another device.
+从公开仓库重新克隆 [fb11cd7](https://github.com/MoonCityCloud/HyperOS-Psyche/commit/fb11cd7874ec869a84b0f0033dac9bea1a143f0b)，用单独准备的依赖、原始供体分区和本地 12X 材料运行 `pipeline.py --key`，工程编号为 `ENG1052`。测试使用一次性 RSA-4096 密钥，结束后已删除。此编号只用于离线验证，没有发布对应刷机包。
+
+We tested a fresh public clone of the linked commit with separately staged tools, the donor partitions and local device inputs. The pipeline built an offline `ENG1052` candidate with a temporary RSA-4096 key. The key was removed. These digests describe that particular test run. Using your own key changes the output.
+
+| 检查 / Check | 结果 / Result |
+| --- | --- |
+| ZIP64 | 37 entries, 10,090,100,556 bytes |
+| SHA-256 | `1dd2a6dc6ea4093632f9873c3a50765959c57324956d3b7086972c6d522ca175` |
+| AVB digest | `a4261cfb6d7ba5d3e988d1b48e7d94753023fd89d5d2e99bb69b6d765df71577` |
+| Image readback | 23/23 hashes matched the candidate manifest. All 23 names, offsets and sizes matched ENG52. |
+| Changed image hashes | Only `vbmeta_system_a` and `vbmeta_a`. The other 21 images, including `super`, matched ENG52. |
+| Installer metadata | Both installer tags, partition tables, notes and platform-tool hashes checked. The two AVB images and their chain were verified separately with avbtool. |
+
+使用 [README](../README.md#build) 的自签示例后，可在原始说明文件仍可用时重复以下检查。命令只读取本地文件。说明文件的输入可以使用 LF 或 CRLF，ZIP 中统一为带有 UTF-8 BOM 的 CRLF。首次临时检查只转换了比较一侧的换行符，造成误报。按 ZIP 实际要求重新逐字节比对通过，单元测试已覆盖两种换行输入。
+
+After the custom build in the README, keep the original notes and run the following check. It verifies the archive and the fixed image layout. The pipeline verifies signatures separately. The notes check expects a UTF-8 BOM and CRLF in the ZIP, including when the source uses LF.
+
+```powershell
+& $py verify_custom.py "$W\custom\full" ENG1052 $env:PSYCHE_NOTES
+```
+
+**验证范围 / Scope**  本次没有操作手机，未验证自签包实机升级、全量固件刷写、数据清除或回锁。五个硬件镜像沿用既有版本，内核和 Recovery 未从头编译。These checks did not access a phone. No flash, wipe, relock or data-preserving upgrade was performed. The build retains five hardware images. The kernel and recovery were not rebuilt from scratch during this verification.
 
 ## 独立组件 / Components
 
