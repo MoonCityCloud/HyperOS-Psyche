@@ -1,0 +1,25 @@
+HyperOS-Psyche
+Xiaomi 12X device port by Selenopolis Nephele and Codex Astra.
+
+The original build tools, compatibility code, port configurations and documentation
+are available under Apache-2.0 (LICENSE), subject to the exceptions below.
+
+packaging/ contains the ENG52 FULL installer sources and associated installation
+files from the Skyward Xiaomi 12X port. These files retain AGPL-3.0-or-later.
+See LICENSES/AGPL-3.0-or-later.txt and
+https://github.com/MoonCityCloud/Skyward-Xiaomi-12X/tree/16f3076451658dfbef080a182b8132872ae4b592/tools/eng52-full
+Skyward upstream copyright 2026 Kirk Lin. Preserve upstream notices and provide
+corresponding source for distributed covered binaries, including your changes.
+
+kernel/*.patch applies to the Linux kernel and accompanying device driver tree
+and is provided under GPL-2.0-only. See LICENSES/GPL-2.0-only.txt.
+Base source and notices
+https://github.com/hanliu660-gif/android_kernel_xiaomi_psyche/tree/3d76c57d6d335e9c13b1efcba6882f262c2017ab
+Kernel and driver copyrights remain with their respective owners, including
+The Linux Foundation, Xiaomi, Qualcomm and Linaro contributors.
+
+The scope of these licenses does not include Xiaomi HyperOS, firmware, APKs,
+OEM hardware libraries, the donor ROM, Android SDK/NDK packages or signing
+keys. The project provides build instructions and local transforms. Generated
+files may include third-party material. Check its terms before redistribution.
+Xiaomi, HyperOS and Android are trademarks of their respective owners.

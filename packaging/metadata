@@ -1,0 +1,3 @@
+pre-device=psyche
+post-build-incremental=OS4.0.100.1.XLDCNXM Beta
+post-sdk-level=37

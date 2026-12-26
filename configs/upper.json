@@ -1,0 +1,307 @@
+{
+  "product": {
+    "blocks": 1217604,
+    "remove": [
+      "app/AnalyticsCore",
+      "app/GooglePrintRecommendationService",
+      "app/LyraSdkSpp/oat",
+      "app/MSA",
+      "app/ThirdAppAssistant",
+      "app/Updater",
+      "app/XiaoaiRecommendation",
+      "data-app/BaiduIME",
+      "data-app/MIGalleryLockscreen",
+      "data-app/MIUICleanMaster",
+      "data-app/MIUIDuokanReader",
+      "data-app/MIUIGameCenter",
+      "data-app/MIUIMiDrive",
+      "data-app/MIUIMusicT",
+      "data-app/MIUIVideo",
+      "data-app/MIUIVirtualSim",
+      "data-app/MIUIYoupin",
+      "data-app/MiShop",
+      "data-app/OS4VipAccount",
+      "data-app/SmartHome",
+      "data-app/TinyGame",
+      "data-app/iFlytekIME",
+      "data-app/wps-lite",
+      "etc/device_features/venice.xml",
+      "etc/pipeline_infos/com.android.updater",
+      "priv-app/MiGameCenterSDKService",
+      "priv-app/MiniGameService",
+      "priv-app/MiuiCamera"
+    ],
+    "add": {
+      "app/Biometric": {
+        "nid": 155263232,
+        "mode": 16877,
+        "ino": 2265,
+        "xattr": 301
+      },
+      "app/Biometric/Biometric.apk": {
+        "nid": 155263234,
+        "mode": 33188,
+        "ino": 2266,
+        "xattr": 301
+      },
+      "etc/device_features/psyche.xml": {
+        "nid": 155263236,
+        "mode": 33188,
+        "ino": 2267,
+        "xattr": 301
+      },
+      "etc/permissions/psyche-camera-compat.xml": {
+        "nid": 155263238,
+        "mode": 33188,
+        "ino": 2268,
+        "xattr": 301
+      },
+      "framework/psyche-camera-compat.jar": {
+        "nid": 155263240,
+        "mode": 33188,
+        "ino": 2269,
+        "xattr": 301
+      },
+      "overlay/PsycheDeviceInfo.apk": {
+        "nid": 155263242,
+        "mode": 33188,
+        "ino": 2270,
+        "xattr": 301
+      },
+      "priv-app/MiuiCam12X": {
+        "nid": 155263244,
+        "mode": 16877,
+        "ino": 2271,
+        "xattr": 301
+      },
+      "priv-app/MiuiCam12X/MiuiCam12X.apk": {
+        "nid": 155263246,
+        "mode": 33188,
+        "ino": 2272,
+        "xattr": 301
+      }
+    },
+    "allocate": {
+      "app": 776339,
+      "app/Biometric": 162896,
+      "app/Biometric/Biometric.apk": 519015,
+      "app/LyraSdkSpp": 162894,
+      "app/LyraSdkSpp/LyraSdkSpp.apk": 161412,
+      "data-app": 162891,
+      "etc/build.prop": 780661,
+      "etc/device_features": 162897,
+      "etc/device_features/psyche.xml": 77747,
+      "etc/permissions": 162889,
+      "etc/permissions/ims_ext_common.xml": 162887,
+      "etc/permissions/psyche-camera-compat.xml": 162893,
+      "etc/pipeline_infos": 162888,
+      "etc/removable_apk_info.xml": 1217602,
+      "framework": 162892,
+      "framework/psyche-camera-compat.jar": 776338,
+      "overlay": 307548,
+      "overlay/AospFrameworkResOverlay.apk": 251424,
+      "overlay/DevicesAndroidOverlay.apk": 307544,
+      "overlay/DevicesOverlay.apk": 1054320,
+      "overlay/PsycheDeviceInfo.apk": 307539,
+      "priv-app": 162890,
+      "priv-app/MiuiCam12X": 162895,
+      "priv-app/MiuiCam12X/MiuiCam12X.apk": 649010
+    },
+    "files": {
+      "app/Biometric/Biometric.apk": "be2aa1ed0e7dad8f7e8d8de7a8ff0d752225885c5db16f2e8226cd0d8aedd511",
+      "app/LyraSdkSpp/LyraSdkSpp.apk": "c6026c69ee2809c7e05205833a63abdc52a9eec7ea5056cb4efb434e36ebb3fc",
+      "etc/build.prop": "9534ea8d423f13b82e5c497c1fae5ec50518b1f8b83f7fb9aac3eae2360140f4",
+      "etc/device_features/psyche.xml": "cb637546c68a9b025a54b2e92eaeed4cf91fce9f074d7176b3eb0c12fc8db43b",
+      "etc/permissions/ims_ext_common.xml": "6996639edb36cb0f8053056a3509859d4435321320e749b6800a8f6d434398f4",
+      "etc/permissions/psyche-camera-compat.xml": "28bde7a21c1a6583d2311ccd5940b4faa46e870ea2b1b49fd8953fcdd7b9cd21",
+      "etc/removable_apk_info.xml": "58b316723a497c3b5678c1e79a0c8ac2da60245f04b18148fdd65c3c44253b24",
+      "framework/psyche-camera-compat.jar": "36aae321be308bf8c8211239602220ef0fc83e310b8f6fe73ba456c7cccb7794",
+      "overlay/AospFrameworkResOverlay.apk": "2e961271b483ec1c0f0d782f19e94a06aeb889ecb884e567d8ef9ec16dc413a6",
+      "overlay/DevicesAndroidOverlay.apk": "da16a98c6d3c82359d54778a18f1cfa1c494422a6ae02ad7599d8097fb3d7aed",
+      "overlay/DevicesOverlay.apk": "3a53f93c56ec1f38bdaed29b405b4c7437587a540ccd528749a6a756e81ae477",
+      "overlay/PsycheDeviceInfo.apk": "d8629cacb3b55e195936fb5dff5a7a8552c3001155dde7815b7ba0439ab6498e",
+      "priv-app/MiuiCam12X/MiuiCam12X.apk": "e1f4c6a49190e97955c73178419c88aa2abcd88fbaf33c8b12587e6214736d43"
+    },
+    "salt": "f00c7a55af1c1a270be0f54b1fbbf99ab4d7a38bf8db1cb5969098f1bb097c3b",
+    "avb_props": {
+      "com.android.build.product.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "com.android.build.product.os_version": "17",
+      "com.android.build.product.security_patch": "2026-12-01"
+    }
+  },
+  "system_ext": {
+    "blocks": 197654,
+    "remove": [
+      "bin/miupdater",
+      "etc/init/miupdater.rc",
+      "priv-app/MiuiSystemUI/oat",
+      "priv-app/com.qualcomm.location",
+      "priv-app/ims"
+    ],
+    "add": {
+      "lib/libminksocket_system.so": {
+        "nid": 25182848,
+        "mode": 33188,
+        "ino": 3733,
+        "xattr": 320
+      },
+      "lib/libmmparser_lite.so": {
+        "nid": 25182850,
+        "mode": 33188,
+        "ino": 3734,
+        "xattr": 320
+      },
+      "lib64/libminksocket_system.so": {
+        "nid": 25182852,
+        "mode": 33188,
+        "ino": 3735,
+        "xattr": 320
+      },
+      "priv-app/com.qualcomm.location12X": {
+        "nid": 25182854,
+        "mode": 16877,
+        "ino": 3736,
+        "xattr": 311
+      },
+      "priv-app/com.qualcomm.location12X/com.qualcomm.location.apk": {
+        "nid": 25182856,
+        "mode": 33188,
+        "ino": 3737,
+        "xattr": 311
+      },
+      "priv-app/ims12x": {
+        "nid": 25182858,
+        "mode": 16877,
+        "ino": 3738,
+        "xattr": 311
+      },
+      "priv-app/ims12x/ims.apk": {
+        "nid": 25182860,
+        "mode": 33188,
+        "ino": 3739,
+        "xattr": 311
+      },
+      "priv-app/ims12x/lib": {
+        "nid": 25182862,
+        "mode": 16877,
+        "ino": 3740,
+        "xattr": 311
+      },
+      "priv-app/ims12x/lib/arm64": {
+        "nid": 25182864,
+        "mode": 16877,
+        "ino": 3741,
+        "xattr": 311
+      },
+      "priv-app/ims12x/lib/arm64/libSurfaceUtil_jni.so": {
+        "nid": 25182866,
+        "mode": 41380,
+        "ino": 3742,
+        "xattr": 311,
+        "target": "/system_ext/lib64/libSurfaceUtil_jni.so"
+      },
+      "priv-app/ims12x/lib/arm64/libimscamera_jni.so": {
+        "nid": 25182868,
+        "mode": 33188,
+        "ino": 3743,
+        "xattr": 311
+      },
+      "priv-app/ims12x/lib/arm64/libimsmedia_jni.so": {
+        "nid": 25182870,
+        "mode": 33188,
+        "ino": 3744,
+        "xattr": 311
+      },
+      "framework/psyche68.jar": {
+        "nid": 25295488,
+        "mode": 33188,
+        "ino": 3745,
+        "xattr": 311
+      }
+    },
+    "allocate": {
+      "bin": 31421,
+      "etc/build.prop": 31419,
+      "etc/init": 35217,
+      "etc/permissions/com.qualcomm.location.xml": 36235,
+      "etc/permissions/miui-cameraopt.xml": 197653,
+      "etc/permissions/privapp-permissions-com.qualcomm.location.xml": 36233,
+      "etc/selinux/system_ext_property_contexts": 31410,
+      "framework/psyche68.jar": 197622,
+      "lib": 196408,
+      "lib/libminksocket_system.so": 196400,
+      "lib/libmmparser_lite.so": 197132,
+      "lib64": 196392,
+      "lib64/libminksocket_system.so": 196362,
+      "priv-app": 36234,
+      "priv-app/MiuiSystemUI": 71630,
+      "priv-app/com.qualcomm.location12X": 71631,
+      "priv-app/com.qualcomm.location12X/com.qualcomm.location.apk": 168054,
+      "priv-app/ims12x": 71632,
+      "priv-app/ims12x/ims.apk": 196742,
+      "priv-app/ims12x/lib": 71633,
+      "priv-app/ims12x/lib/arm64": 71629,
+      "priv-app/ims12x/lib/arm64/libSurfaceUtil_jni.so": 196414,
+      "priv-app/ims12x/lib/arm64/libimscamera_jni.so": 120689,
+      "priv-app/ims12x/lib/arm64/libimsmedia_jni.so": 196379
+    },
+    "files": {
+      "etc/build.prop": "8c16f3a7644a7928a5f588c4c2d491302aa47888ab8e2f637ae82c67202c7910",
+      "etc/init/init.launch_boost.rc": "9b2749ba91782541f4029f1ed82407c1a2a41068ac132c278d26352610d9ccfd",
+      "etc/permissions/com.qualcomm.location.xml": "22547e6558a31238b6b19cdcf05edb7fb2a99fbe5d986b3ed4eccb51024c3ede",
+      "etc/permissions/miui-cameraopt.xml": "b378aa15b626930fc7c530e8c6c5522f5cf3062551d66ff1f18d87da8a115837",
+      "etc/permissions/privapp-permissions-com.qualcomm.location.xml": "49f6ee491dddd97fe5199afb7ff1158149bb9c4905810050b38a1c9cd8a89311",
+      "etc/selinux/system_ext_property_contexts": "5e60d69ddb902e0da228abf8f5b2a216bad930a99d7f1031fb1858a57eeb54d2",
+      "framework/psyche68.jar": "ff31d6fd2ac71f81fe5f7cd57a80efa78d76624eb065ca80eba31af9984a78b1",
+      "lib/libminksocket_system.so": "1043606f5b1b9744cf10ed6786bab4fd2b6e2f99de08088a5f5b5071aeb8456f",
+      "lib/libmmparser_lite.so": "ba9c07c740779f09a50b3fe0946eff10a81225ce448821e266c3d47e8b04d15a",
+      "lib64/libminksocket_system.so": "eca2f99c9cc0aba3581b7253e2cb06e8a3a9a3f4f0846647f03f55cf5dffc617",
+      "priv-app/com.qualcomm.location12X/com.qualcomm.location.apk": "afc1bf8a1fc500ae1c5bbcc60487856c831009e0f0a4f1307511cde1dc130d4a",
+      "priv-app/ims12x/ims.apk": "56f103215b1aa301e65b6ecde29bb67318cba07f3f3d91d2196372fd14d44172",
+      "priv-app/ims12x/lib/arm64/libimscamera_jni.so": "ca4d474673554aec9422472a2e53bdd68ee38cdb47d2670a946c8f394b271590",
+      "priv-app/ims12x/lib/arm64/libimsmedia_jni.so": "7c7fb6a42b73871d4772b1e0e507bdcd2afc8b3d5679c9324619c56d6b425492"
+    },
+    "salt": "8f5a103db77fa0a757cca723fabbb1ed2f79be747e87a4b4b88352ccd340e6a9",
+    "avb_props": {
+      "com.android.build.system_ext.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "com.android.build.system_ext.os_version": "17",
+      "com.android.build.system_ext.security_patch": "2026-12-01"
+    }
+  },
+  "system": {
+    "blocks": 234551,
+    "remove": [],
+    "add": {},
+    "allocate": {
+      "system/build.prop": 234423
+    },
+    "files": {
+      "system/build.prop": "2941904cd790210ba06a304543cc4887a711c92514eac3e7c86c7655a511ecb7"
+    },
+    "salt": "d326761daf6238f65190238bb7338dbd7058f045b43c0423df8fe5030657471d",
+    "avb_props": {
+      "com.android.build.system.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "com.android.build.system.os_version": "17",
+      "com.android.build.system.security_patch": "2026-12-01"
+    }
+  },
+  "mi_ext": {
+    "blocks": 43787,
+    "remove": [],
+    "add": {},
+    "allocate": {
+      "etc/build.prop": 43022,
+      "product/etc/cust_features/device_features.xml": 43691
+    },
+    "files": {
+      "etc/build.prop": "9a2774758cdaa308f6a473f5dacf18ed2df293f07184353fa036698e15321a78",
+      "product/etc/cust_features/device_features.xml": "e72560a3ecf6ec377dea0adf016a0128b751432750a49e60fbad589c02e3915b"
+    },
+    "salt": "eb37c293431c12fd0a6eb68c705c35a90d98ab63608f4d436c3dba32313d686e",
+    "avb_props": {
+      "com.android.build.mi_ext.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "com.android.build.mi_ext.os_version": "17",
+      "com.android.build.mi_ext.security_patch": "2026-12-01"
+    }
+  }
+}

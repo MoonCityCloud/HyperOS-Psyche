@@ -1,0 +1,598 @@
+--- a/drivers/cam_sensor_module/cam_sensor/cam_sensor_core.c
++++ b/drivers/cam_sensor_module/cam_sensor/cam_sensor_core.c
+@@ -5,6 +5,13 @@
+  */
+ 
+ #include <linux/module.h>
++#include <linux/delay.h>
++
++/* Written while the camera mutex for slot 0 is held. */
++static unsigned int psyche_mode_timeouts;
++static unsigned int psyche_mode_recovered;
++module_param(psyche_mode_timeouts, uint, 0444);
++module_param(psyche_mode_recovered, uint, 0444);
+ #include <cam_sensor_cmn_header.h>
+ #include "cam_sensor_core.h"
+ #include "cam_sensor_util.h"
+@@ -1222,6 +1229,7 @@
+ 	int64_t req_id, enum cam_sensor_packet_opcodes opcode)
+ {
+ 	int rc = 0, offset, i;
++	bool retried = false;
+ 	uint64_t top = 0, del_req_id = 0;
+ 	struct i2c_settings_array *i2c_set = NULL;
+ 	struct i2c_settings_list *i2c_list;
+@@ -1255,6 +1263,26 @@
+ 				rc = cam_sensor_i2c_modes_util(
+ 					&(s_ctrl->io_master_info),
+ 					i2c_list);
++				/*
++				 * A CCI wait timeout flushes its queue before
++				 * returning. Only retry the failed addressed mode
++				 * table once, with streaming stopped. Never retry
++				 * start/stop, frame updates, bursts or polls.
++				 */
++				if (rc == -ETIMEDOUT && !retried &&
++				    opcode == CAM_SENSOR_PACKET_OPCODE_SENSOR_CONFIG &&
++				    s_ctrl->soc_info.index == 0 &&
++				    s_ctrl->sensor_state == CAM_SENSOR_ACQUIRE &&
++				    s_ctrl->io_master_info.master_type == CCI_MASTER &&
++				    i2c_list->op_code == CAM_SENSOR_I2C_WRITE_RANDOM) {
++					retried = true;
++					psyche_mode_timeouts++;
++					usleep_range(5000, 6500);
++					rc = cam_sensor_i2c_modes_util(
++						&s_ctrl->io_master_info, i2c_list);
++					if (!rc)
++						psyche_mode_recovered++;
++				}
+ 				if (rc < 0) {
+ 					CAM_ERR(CAM_SENSOR,
+ 						"Failed to apply settings: %d",
+--- a/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
++++ b/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c
+@@ -787,6 +787,8 @@
+ 	return rc;
+ }
+ 
++static DEFINE_MUTEX(psyche_pin_transition);
++
+ int cam_sensor_util_request_gpio_table(
+ 		struct cam_hw_soc_info *soc_info, int gpio_en)
+ {
+@@ -818,6 +820,19 @@
+ 	for (i = 0; i < size; i++) {
+ 		CAM_DBG(CAM_SENSOR, "i: %d, gpio %d dir %ld",  i,
+ 			gpio_tbl[i].gpio, gpio_tbl[i].flags);
++	}
++
++	/* Shared MCLK0 (TLMM 94) is muxed to the camera clock by the
++	 * resource manager. A second, conflicting GPIO input request
++	 * would also lead to freeing a line that was never acquired.
++	 * Operate on a local slice only, preserving the DT reset index.
++	 */
++	if (size == 2 && gpio_tbl[0].label && gpio_tbl[1].label &&
++	    !strcmp(gpio_tbl[0].label, "CAMIF_MCLK0") &&
++	    !strcmp(gpio_tbl[1].label, "CAM_RESET0") &&
++	    gpio_tbl[0].flags == GPIOF_IN) {
++		gpio_tbl++;
++		size--;
+ 	}
+ 
+ 	if (gpio_en) {
+@@ -1574,7 +1589,9 @@
+ 		ctrl->cam_pinctrl_status = 1;
+ 	}
+ 
++	mutex_lock(&psyche_pin_transition);
+ 	if (cam_res_mgr_shared_pinctrl_init()) {
++		mutex_unlock(&psyche_pin_transition);
+ 		CAM_ERR(CAM_SENSOR,
+ 			"Failed to init shared pinctrl");
+ 		return -EINVAL;
+@@ -1593,6 +1610,7 @@
+ 	}
+ 
+ 	ret = cam_res_mgr_shared_pinctrl_select_state(true);
++	mutex_unlock(&psyche_pin_transition);
+ 	if (ret)
+ 		CAM_ERR(CAM_SENSOR,
+ 			"Cannot set shared pin to active state");
+@@ -1780,7 +1798,9 @@
+ 				(power_setting->delay * 1000) + 1000);
+ 	}
+ 
++	mutex_lock(&psyche_pin_transition);
+ 	ret = cam_res_mgr_shared_pinctrl_post_init();
++	mutex_unlock(&psyche_pin_transition);
+ 	if (ret)
+ 		CAM_ERR(CAM_SENSOR,
+ 			"Failed to post init shared pinctrl");
+@@ -1889,12 +1909,14 @@
+ 	if (soc_info->use_shared_clk)
+ 		cam_res_mgr_shared_clk_config(false);
+ 
++	mutex_lock(&psyche_pin_transition);
+ 	cam_res_mgr_shared_pinctrl_select_state(false);
+ 	cam_res_mgr_shared_pinctrl_put();
+ 
+ 	ctrl->cam_pinctrl_status = 0;
+ 
+ 	cam_sensor_util_request_gpio_table(soc_info, 0);
++	mutex_unlock(&psyche_pin_transition);
+ 
+ 	return rc;
+ }
+@@ -2073,12 +2095,14 @@
+ 	if (soc_info->use_shared_clk)
+ 		cam_res_mgr_shared_clk_config(false);
+ 
++	mutex_lock(&psyche_pin_transition);
+ 	cam_res_mgr_shared_pinctrl_select_state(false);
+ 	cam_res_mgr_shared_pinctrl_put();
+ 
+ 	ctrl->cam_pinctrl_status = 0;
+ 
+ 	cam_sensor_util_request_gpio_table(soc_info, 0);
++	mutex_unlock(&psyche_pin_transition);
+ 
+ 	return 0;
+ }
+--- a/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr.c
++++ b/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr.c
+@@ -14,6 +14,10 @@
+ #include "cam_res_mgr_private.h"
+ 
+ static struct cam_res_mgr *cam_res;
++/* In psyche's DT the only shared GPIO driven as an output is RESET0.
++ * Keep one devres request for that pin while the manager is bound.
++ * Only active devices hold power references. */
++static int psyche_reset_gpio = -1;
+ 
+ static void cam_res_mgr_free_res(void)
+ {
+@@ -392,147 +396,98 @@
+ int cam_res_mgr_gpio_request(struct device *dev, uint gpio,
+ 		unsigned long flags, const char *label)
+ {
++	struct cam_gpio_res *res;
++	struct cam_dev_res *client;
+ 	int rc = 0;
+-	bool found = false;
+-	struct cam_gpio_res *gpio_res = NULL;
+-
+-	if (cam_res && cam_res->shared_gpio_enabled) {
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		list_for_each_entry(gpio_res, &cam_res->gpio_res_list, list) {
+-			if (gpio == gpio_res->gpio) {
+-				found = true;
+-				break;
++
++	if (!cam_res || !cam_res->shared_gpio_enabled ||
++	    !cam_res_mgr_gpio_is_shared(gpio))
++		return gpio_request_one(gpio, flags, label);
++
++	mutex_lock(&cam_res->gpio_res_lock);
++	list_for_each_entry(res, &cam_res->gpio_res_list, list) {
++		if (res->gpio != gpio)
++			continue;
++		list_for_each_entry(client, &res->dev_list, list) {
++			if (client->dev == dev)
++				goto out;
++		}
++		rc = cam_res_mgr_add_device(dev, res);
++		goto out;
++	}
++
++	res = kzalloc(sizeof(*res), GFP_KERNEL);
++	if (!res) {
++		rc = -ENOMEM;
++		goto out;
++	}
++	res->gpio = gpio;
++	INIT_LIST_HEAD(&res->dev_list);
++	INIT_LIST_HEAD(&res->list);
++	if (label && !strcmp(label, "CAM_RESET0") &&
++	    flags == GPIOF_OUT_INIT_LOW) {
++		if (psyche_reset_gpio < 0) {
++			rc = devm_gpio_request_one(cam_res->dev, gpio, flags,
++						   "CAM_RESET0");
++			if (!rc)
++				psyche_reset_gpio = gpio;
++		} else if (psyche_reset_gpio != gpio) {
++			rc = -EINVAL;
++		}
++	} else {
++		rc = gpio_request_one(gpio, flags, label);
++	}
++	if (rc)
++		goto fail;
++	rc = cam_res_mgr_add_device(dev, res);
++	if (rc) {
++		if (gpio != psyche_reset_gpio)
++			gpio_free(gpio);
++		goto fail;
++	}
++	list_add_tail(&res->list, &cam_res->gpio_res_list);
++	goto out;
++fail:
++	kfree(res);
++out:
++	mutex_unlock(&cam_res->gpio_res_lock);
++	return rc;
++}
++EXPORT_SYMBOL(cam_res_mgr_gpio_request);
++
++static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
++{
++	struct cam_gpio_res *res;
++	struct cam_dev_res *client;
++
++	if (!cam_res || !cam_res->shared_gpio_enabled ||
++	    !cam_res_mgr_gpio_is_shared(gpio)) {
++		if (gpio != psyche_reset_gpio)
++			gpio_free(gpio);
++		return;
++	}
++
++	mutex_lock(&cam_res->gpio_res_lock);
++	list_for_each_entry(res, &cam_res->gpio_res_list, list) {
++		if (res->gpio != gpio)
++			continue;
++		list_for_each_entry(client, &res->dev_list, list) {
++			if (client->dev != dev)
++				continue;
++			list_del(&client->list);
++			kfree(client);
++			if (list_empty(&res->dev_list)) {
++				list_del(&res->list);
++				kfree(res);
++				if (gpio != psyche_reset_gpio)
++					gpio_free(gpio);
+ 			}
+-		}
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	/*
+-	 * found equal to false has two situation:
+-	 * 1. shared gpio not enabled
+-	 * 2. shared gpio enabled, but not find this gpio
+-	 *    from the gpio_res_list
+-	 * These two situation both need request gpio.
+-	 */
+-	if (!found) {
+-		rc = gpio_request_one(gpio, flags, label);
+-		if (rc) {
+-			CAM_ERR(CAM_RES, "gpio %d:%s request fails",
+-				gpio, label);
+-			return rc;
+-		}
+-	}
+-
+-	/*
+-	 * If the gpio is in the shared list, and not find
+-	 * from gpio_res_list, then insert a cam_gpio_res
+-	 * to gpio_res_list.
+-	 */
+-	if (!found && cam_res
+-		&& cam_res->shared_gpio_enabled &&
+-		cam_res_mgr_gpio_is_shared(gpio)) {
+-
+-		gpio_res = kzalloc(sizeof(struct cam_gpio_res), GFP_KERNEL);
+-		if (!gpio_res)
+-			return -ENOMEM;
+-
+-		gpio_res->gpio = gpio;
+-		gpio_res->power_on_count = 0;
+-		INIT_LIST_HEAD(&gpio_res->list);
+-		INIT_LIST_HEAD(&gpio_res->dev_list);
+-
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		rc = cam_res_mgr_add_device(dev, gpio_res);
+-		if (rc) {
+-			kfree(gpio_res);
+-			mutex_unlock(&cam_res->gpio_res_lock);
+-			return rc;
+-		}
+-
+-		list_add_tail(&gpio_res->list, &cam_res->gpio_res_list);
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	if (found && cam_res
+-		&& cam_res->shared_gpio_enabled) {
+-		struct cam_dev_res *dev_res = NULL;
+-
+-		found = 0;
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		list_for_each_entry(dev_res, &gpio_res->dev_list, list) {
+-			if (dev_res->dev == dev) {
+-				found = 1;
+-				break;
+-			}
+-		}
+-
+-		if (!found)
+-			rc = cam_res_mgr_add_device(dev, gpio_res);
+-
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	return rc;
+-}
+-EXPORT_SYMBOL(cam_res_mgr_gpio_request);
+-
+-static void cam_res_mgr_gpio_free(struct device *dev, uint gpio)
+-{
+-	bool found = false;
+-	bool need_free = true;
+-	int dev_num =  0;
+-	struct cam_gpio_res *gpio_res = NULL;
+-
+-	if (cam_res && cam_res->shared_gpio_enabled) {
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		list_for_each_entry(gpio_res, &cam_res->gpio_res_list, list) {
+-			if (gpio == gpio_res->gpio) {
+-				found = true;
+-				break;
+-			}
+-		}
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	if (found && cam_res
+-		&& cam_res->shared_gpio_enabled) {
+-		struct list_head *list;
+-		struct cam_dev_res *dev_res = NULL;
+-
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		/* Count the dev number in the dev_list */
+-		list_for_each(list, &gpio_res->dev_list)
+-			dev_num++;
+-
+-		/*
+-		 * Need free the gpio if only has last 1 device
+-		 * in the dev_list, otherwise, not free this
+-		 * gpio.
+-		 */
+-		if (dev_num == 1) {
+-			dev_res = list_first_entry(&gpio_res->dev_list,
+-				struct cam_dev_res, list);
+-			list_del_init(&dev_res->list);
+-			kfree(dev_res);
+-
+-			list_del_init(&gpio_res->list);
+-			kfree(gpio_res);
+-		} else {
+-			list_for_each_entry(dev_res,
+-				&gpio_res->dev_list, list) {
+-				if (dev_res->dev == dev) {
+-					list_del_init(&dev_res->list);
+-					kfree(dev_res);
+-					need_free = false;
+-					break;
+-				}
+-			}
+-		}
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	if (need_free)
+-		gpio_free(gpio);
++			goto out;
++		}
++		break;
++	}
++out:
++	mutex_unlock(&cam_res->gpio_res_lock);
+ }
+ 
+ void cam_res_mgr_gpio_free_arry(struct device *dev,
+@@ -545,45 +500,32 @@
+ 
+ int cam_res_mgr_gpio_set_value(unsigned int gpio, int value)
+ {
+-	int rc = 0;
+-	bool found = false;
+-	struct cam_gpio_res *gpio_res = NULL;
+-
+-	if (cam_res && cam_res->shared_gpio_enabled) {
+-		mutex_lock(&cam_res->gpio_res_lock);
+-		list_for_each_entry(gpio_res, &cam_res->gpio_res_list, list) {
+-			if (gpio == gpio_res->gpio) {
+-				found = true;
+-				break;
+-			}
+-		}
+-		mutex_unlock(&cam_res->gpio_res_lock);
+-	}
+-
+-	/*
+-	 * Set the value directly if can't find the gpio from
+-	 * gpio_res_list, otherwise, need add ref count support
+-	 **/
+-	if (!found) {
++	struct cam_gpio_res *res;
++	int rc = -ENOENT;
++
++	if (!cam_res || !cam_res->shared_gpio_enabled ||
++	    !cam_res_mgr_gpio_is_shared(gpio)) {
+ 		gpio_set_value_cansleep(gpio, value);
+-	} else {
++		return 0;
++	}
++
++	mutex_lock(&cam_res->gpio_res_lock);
++	list_for_each_entry(res, &cam_res->gpio_res_list, list) {
++		if (res->gpio != gpio)
++			continue;
+ 		if (value) {
+-			gpio_res->power_on_count++;
+-			if (gpio_res->power_on_count < 2) {
++			if (!res->power_on_count++)
+ 				gpio_set_value_cansleep(gpio, value);
+-				CAM_DBG(CAM_RES,
+-					"Shared GPIO(%d) : HIGH", gpio);
+-			}
+ 		} else {
+-			gpio_res->power_on_count--;
+-			if (gpio_res->power_on_count < 1) {
+-				gpio_set_value_cansleep(gpio, value);
+-				CAM_DBG(CAM_RES,
+-					"Shared GPIO(%d) : LOW", gpio);
+-			}
+-		}
+-	}
+-
++			if (res->power_on_count > 0)
++				res->power_on_count--;
++			if (!res->power_on_count)
++				gpio_set_value_cansleep(gpio, 0);
++		}
++		rc = 0;
++		break;
++	}
++	mutex_unlock(&cam_res->gpio_res_lock);
+ 	return rc;
+ }
+ EXPORT_SYMBOL(cam_res_mgr_gpio_set_value);
+@@ -681,6 +623,7 @@
+ 		return -ENOMEM;
+ 
+ 	cam_res->dev = &pdev->dev;
++	psyche_reset_gpio = -1;
+ 	mutex_init(&cam_res->flash_res_lock);
+ 	mutex_init(&cam_res->gpio_res_lock);
+ 	mutex_init(&cam_res->clk_res_lock);
+@@ -709,6 +652,7 @@
+ 		cam_res_mgr_free_res();
+ 		kfree(cam_res);
+ 		cam_res = NULL;
++		psyche_reset_gpio = -1;
+ 	}
+ 
+ 	return;
+--- a/drivers/cam_sensor_module/cam_ois/cam_ois_core.c
++++ b/drivers/cam_sensor_module/cam_ois/cam_ois_core.c
+@@ -5,6 +5,8 @@
+  */
+ 
+ #include <linux/module.h>
++#include <linux/delay.h>
++#include <linux/math64.h>
+ #include <linux/firmware.h>
+ #include <linux/dma-contiguous.h>
+ #include <cam_sensor_cmn_header.h>
+@@ -895,27 +897,31 @@
+ 	size_t                buf_size;
+ 	uint8_t               *read_buffer;
+ 	uint32_t num_data = sizeof(o_ctrl->ois_data.data);
+-	struct timespec64     ts64;
+-	cycles_t              t_now;
+-	uint64_t              boottime64;
+-
+-	memset(&o_ctrl->ois_data, 0, sizeof(struct ois_data_eis_t));
+-	get_monotonic_boottime64(&ts64);
+-	t_now = get_cycles();
+-	boottime64 = (uint64_t)((ts64.tv_sec * 1000000000) + ts64.tv_nsec);
+-
+-	rc = camera_io_dev_read_seq(&(o_ctrl->io_master_info),
+-			OIS_DATA_ADDR, o_ctrl->ois_data.data,
+-			CAMERA_SENSOR_I2C_TYPE_BYTE, CAMERA_SENSOR_I2C_TYPE_BYTE,
+-			num_data);
+-	o_ctrl->ois_data.data_timestamp = (uint64_t)(t_now*10000/192);//< QTimer Freq = 19.2 MHz
+-
+-	if (rc < 0) {
+-		CAM_ERR(CAM_OIS, "read failed");
+-	} else {
+-		CAM_DBG(CAM_OIS, "ois_data count=%d,data_timestamp=%llu,boottime64=%llu,t_now=%llu",
+-				o_ctrl->ois_data.data[0], o_ctrl->ois_data.data_timestamp, boottime64, t_now);
+-	}
++	unsigned int attempt;
++	u64 ticks;
++
++	/*
++	 * With a fast poller the BU24618 reports an empty Hall FIFO.
++	 * The OIS mutex is held by cam_ois_driver_cmd. Wait locally for
++	 * the next sample, never replay a previous sample or busy-loop.
++	 * Retry only an empty successful read, not a CCI transport error.
++	 */
++	for (attempt = 0; attempt < 3; attempt++) {
++		if (attempt)
++			usleep_range(1500, 1800);
++		memset(&o_ctrl->ois_data, 0, sizeof(o_ctrl->ois_data));
++		ticks = get_cycles();
++		rc = camera_io_dev_read_seq(&o_ctrl->io_master_info,
++				OIS_DATA_ADDR, o_ctrl->ois_data.data,
++				CAMERA_SENSOR_I2C_TYPE_BYTE,
++				CAMERA_SENSOR_I2C_TYPE_BYTE, num_data);
++		if (rc < 0)
++			return rc;
++		if (o_ctrl->ois_data.data[0])
++			break;
++	}
++	/* Same 19.2 MHz counter conversion as the CSID frame timestamps. */
++	o_ctrl->ois_data.data_timestamp = mul_u64_u32_div(ticks, 10000, 192);
+ 
+ 	io_cfg = (struct cam_buf_io_cfg *) ((uint8_t *)
+ 			&csl_packet->payload +
+@@ -924,44 +930,20 @@
+ 	CAM_DBG(CAM_OIS, "number of IO configs: %d:",
+ 			csl_packet->num_io_configs);
+ 
+-	for (i = 0; i < csl_packet->num_io_configs; i++) {
+-		CAM_DBG(CAM_OIS, "Direction: %d:", io_cfg->direction);
+-		if (io_cfg->direction == CAM_BUF_OUTPUT) {
+-			rc = cam_mem_get_cpu_buf(io_cfg->mem_handle[0],
+-					&buf_addr, &buf_size);
+-			if (rc) {
+-				CAM_ERR(CAM_OIS, "Fail in get buffer: %d",
+-						rc);
+-				return rc;
+-			}
+-
+-			CAM_DBG(CAM_OIS, "buf_addr : %pK, buf_size : %zu\n",
+-					(void *)buf_addr, buf_size);
+-
+-			read_buffer = (uint8_t *)buf_addr;
+-			if (!read_buffer) {
+-				CAM_ERR(CAM_OIS,
+-						"invalid buffer to copy data");
+-				rc = -EINVAL;
+-				return rc;
+-			}
+-			read_buffer += io_cfg->offsets[0];
+-
+-			if (buf_size != sizeof(struct ois_data_eis_t)) {
+-				CAM_ERR(CAM_OIS,
+-						"failed to copy, Invalid size");
+-				rc = -EINVAL;
+-				return rc;
+-			}
+-
+-			CAM_DBG(CAM_OIS, "copy the data, len:%d",
+-					num_data);
+-			memcpy(read_buffer, &o_ctrl->ois_data, sizeof(struct ois_data_eis_t));
+-
+-		} else {
+-			CAM_ERR(CAM_OIS, "Invalid direction");
+-			rc = -EINVAL;
+-		}
++	for (i = 0; i < csl_packet->num_io_configs; i++, io_cfg++) {
++		size_t off = io_cfg->offsets[0];
++
++		if (io_cfg->direction != CAM_BUF_OUTPUT)
++			return -EINVAL;
++		rc = cam_mem_get_cpu_buf(io_cfg->mem_handle[0],
++				&buf_addr, &buf_size);
++		if (rc)
++			return rc;
++		if (!buf_addr || off > buf_size ||
++		    sizeof(o_ctrl->ois_data) > buf_size - off)
++			return -EINVAL;
++		read_buffer = (uint8_t *)buf_addr + off;
++		memcpy(read_buffer, &o_ctrl->ois_data, sizeof(o_ctrl->ois_data));
+ 	}
+ 
+ 	return rc;

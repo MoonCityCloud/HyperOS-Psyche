@@ -1,0 +1,17 @@
+{
+  "repo": "https://github.com/hanliu660-gif/android_kernel_xiaomi_psyche.git",
+  "commit": "3d76c57d6d335e9c13b1efcba6882f262c2017ab",
+  "source": {
+    "build-psyche.sh": "27f7b4d1809ea4e0401379451e6e591750ca9bf8e05f52dd96de43841ef87855",
+    "drivers/net/wwan/mhi_wwan_ctrl.c": "15cfdff1b907ed592808122859d51157e62fba7fa3e4c9bfb6221c154550f239",
+    "drivers/ufs/host/ufs-qcom.c": "7bb62a37b1f320cda15b8aa9060b53667a6ac871ea9db3ef49b8128a5f088efb",
+    "psyche/external/ext-camera/drivers/cam_sensor_module/cam_ois/cam_ois_core.c": "a742066b0841d1c6e06c0e8c43b29b6cf66ada5c2099cd74a6de5f1be1d41c61",
+    "psyche/external/ext-camera/drivers/cam_sensor_module/cam_res_mgr/cam_res_mgr.c": "462b4c46ea09d70aef2e3a104090484904f08d05d5ebc430028e45e5f83b114e",
+    "psyche/external/ext-camera/drivers/cam_sensor_module/cam_sensor/cam_sensor_core.c": "fa32ab21ac26e2626b48815926c70a92ffe21aeff127e893bf02860d8653bd29",
+    "psyche/external/ext-camera/drivers/cam_sensor_module/cam_sensor_utils/cam_sensor_util.c": "291ef1764ddc6bcf64232d0ff2f3d56d2f9626ff1c432cb57cdf7c6eb90d4057"
+  },
+  "image": "9fb6ba7c3d36c5be8fd01ac4a584ad908fc47906330981e8994ac1e55e9a1b90",
+  "config": "1bbcd777d0a858c656bec76e7598439c6c1709305acfc344059beacc5b4260c7",
+  "symvers": "00c3ce2848f1f1d734177ad18edad134694d8c6284136f258ed94fcfd2c894a4",
+  "release": "6.18.32-android17-5-gb1e96f99cc54-psyche"
+}

@@ -1,0 +1,57 @@
+{
+  "header": "bb7c1cf2dd1b930a0b9d4187922cdb5f4067f2f65ef7c502870c7dd463c826f9",
+  "tools": {
+    "platform-tools/fastboot.exe": "04a4105ecbd9407e1dd65d6e7301b62ae96fdbd64ece3ce8cddb8059193abbeb",
+    "platform-tools/AdbWinApi.dll": "9a56e72fe1372cb722a80c00b79dcecf2b37165884e470ed05f00c668c0043b0",
+    "platform-tools/AdbWinUsbApi.dll": "5e77ccb2f25cd3a97553745adf1cd28a5fe8137cf64613b7fef9c6f92ff91f37",
+    "platform-tools/libwinpthread-1.dll": "055f5a8693720186e21bfd35f68aead1510f1a7d104f8cd8485c0ed6bcb42a94",
+    "platform-tools/NOTICE.txt": "b319ee2dc88f5d38b0921b0349bf6f7a1f7b30453ecef2180a74989503d7f704",
+    "platform-tools/source.properties": "382f8b27c4af692501671a83e725217629c45883cfedeb29a1a3fd8e5b191677"
+  },
+  "images": {
+    "boot.img": [
+      201326592,
+      "98112d9aabe724c4dec7ca6c2c2c320af56054060c5e65a06f8aa941852f5822"
+    ],
+    "dtbo.img": [
+      33554432,
+      "a58d4e780448ef6a7aade704d4e27b993e8e7d9863175ef4002d614a7c15b1e9"
+    ],
+    "mi_ext.img": [
+      181817344,
+      "5ba25d67f44e7438aeebf04c8afd79209830d0d54b9ad4f7efb55cd7fd3f9526"
+    ],
+    "odm.img": [
+      35651584,
+      "3f7ba97714b74d77169f36eba91ce527a930ea260917068f2722e43701877fe4"
+    ],
+    "product.img": [
+      5027811328,
+      "992280e971aa69b0444effd127c3053a1d4f16752d74595273a77c76e79e3445"
+    ],
+    "system.img": [
+      977866752,
+      "5be70645c7a83b5ea98c99d1b8aefb5379051e3d64aa4d82827b7c0fd4e03bf1"
+    ],
+    "system_ext.img": [
+      816181248,
+      "d4d103f973494118cad7407af95335468f2dcb669433cf12f8e8eb325c0a1623"
+    ],
+    "vbmeta.img": [
+      131072,
+      "8523e06f6597ac027075bfb63fc18b3ca6a2e31787a9f57a173bc05981b20a56"
+    ],
+    "vbmeta_system.img": [
+      131072,
+      "4ccacef5670e56f0f846b3e2f4c8621e1ddd9f7799cde8df4414e9cafb58b561"
+    ],
+    "vendor.img": [
+      1658847232,
+      "49b78f1ecc032168ed4e4b8590817ef71f6f62d65a5424f8f69b2bdb0c927e2d"
+    ],
+    "vendor_boot.img": [
+      100663296,
+      "9fc1ba4fedbd14b6e210b697836e8e32eb841f25c87b71b19ed9ccff3804c276"
+    ]
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "file": "venice-ota_full-OS4.0.100.1.XEQCNXM-user-17.0-c454092396.zip",
+  "sha256": "b6d808172720b2895e454b329dc6c6320245178e54ec074b1764b31b51dcdef7",
+  "upper": {
+    "product": "f0bc2aa3c60abb781cc73a268dfaf7c596cb70eca65430a3e82074e055aeff0e",
+    "system": "67f83dfaff3d8257f9fa0df0c3406383138b5de03bb01c3043ac54058a6cb6b9",
+    "system_ext": "ba7f2d6cd6bf76fca5ef9db75377c3592b40d5b6b197e1df16757e11871a40be",
+    "mi_ext": "9b31739a9395fa451b3a6d2ec03667a9cb09675fabf126f8552aa2d34e0ad41c"
+  }
+}

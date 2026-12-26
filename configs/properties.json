@@ -1,0 +1,152 @@
+{
+  "product": {
+    "remove": [],
+    "set": {
+      "ro.product.product.device": "psyche",
+      "ro.product.product.model": "Xiaomi 12X",
+      "ro.product.product.name": "psyche",
+      "ro.product.build.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "ro.product.build.tags": "test-keys",
+      "ro.product.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "ro.build.display.id": "OS4.0.100.1.XLDCNXM Beta",
+      "ro.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "ro.build.tags": "test-keys",
+      "ro.build.flavor": "psyche-user",
+      "ro.build.description": "psyche-user 17 CP2A.260605.016 OS4.0.100.1.XLDCNXM test-keys",
+      "persist.miui.density_v2": "440",
+      "ro.sf.lcd_density": "440",
+      "persist.sys.add_blurnoise_supported": "true",
+      "persist.sys.background_blur_status_default": "true",
+      "persist.sys.background_blur_supported": "true",
+      "persist.sys.background_blur_version": "2",
+      "persist.sys.miui_default_resolution": "1080x2400",
+      "persist.sys.miui_resolution": "1080,2400,440",
+      "persist.sys.spc.proc_restart_enable": "true",
+      "ro.build.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "ro.build.product": "psyche",
+      "ro.launcher.blur.appLaunch": "1",
+      "ro.mi.os.version.incremental": "OS4.0.100.1.XLDCNXM Beta",
+      "ro.product.device": "psyche",
+      "ro.product.marketname": "Xiaomi 12X",
+      "ro.product.mod_device": "psyche",
+      "ro.product.model": "Xiaomi 12X",
+      "ro.product.name": "psyche",
+      "ro.product.odm.marketname": "Xiaomi 12X",
+      "ro.sf.blurs_are_expensive": "0",
+      "ro.surface_flinger.supports_background_blur": "1"
+    },
+    "append": [
+      "persist.sys.add_blurnoise_supported",
+      "persist.sys.background_blur_status_default",
+      "persist.sys.background_blur_supported",
+      "persist.sys.background_blur_version",
+      "persist.sys.miui_default_resolution",
+      "persist.sys.miui_resolution",
+      "persist.sys.spc.proc_restart_enable",
+      "ro.build.fingerprint",
+      "ro.build.product",
+      "ro.launcher.blur.appLaunch",
+      "ro.mi.os.version.incremental",
+      "ro.product.device",
+      "ro.product.marketname",
+      "ro.product.mod_device",
+      "ro.product.model",
+      "ro.product.name",
+      "ro.product.odm.marketname",
+      "ro.sf.blurs_are_expensive",
+      "ro.surface_flinger.supports_background_blur"
+    ]
+  },
+  "system_ext": {
+    "remove": [],
+    "set": {
+      "ro.system_ext.build.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "ro.system_ext.build.tags": "test-keys",
+      "ro.system_ext.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "ro.miui.ui.font.animation": "enable",
+      "ro.gps.loc_sys_service.skip": "1",
+      "sys.haptic.down": "5,2",
+      "sys.haptic.down.normal": "2",
+      "sys.haptic.down.strong": "5",
+      "sys.haptic.down.weak": "0",
+      "sys.haptic.flick": "5,2",
+      "sys.haptic.flick.light": "7,2",
+      "sys.haptic.hold": "4,0",
+      "sys.haptic.infinitelevel": "true",
+      "sys.haptic.long.press": "0,1",
+      "sys.haptic.mesh.heavy": "8,2",
+      "sys.haptic.mesh.light": "5,1",
+      "sys.haptic.mesh.normal": "5,2",
+      "sys.haptic.motor": "linear",
+      "sys.haptic.pickup": "2,2",
+      "sys.haptic.popup.light": "6,1",
+      "sys.haptic.popup.normal": "6,2",
+      "sys.haptic.scroll.edge": "7,0",
+      "sys.haptic.switch": "9,2",
+      "sys.haptic.tap.light": "5,2",
+      "sys.haptic.tap.normal": "3,2",
+      "sys.haptic.trigger.drawer": "2,0"
+    },
+    "append": [
+      "ro.gps.loc_sys_service.skip",
+      "sys.haptic.down",
+      "sys.haptic.down.normal",
+      "sys.haptic.down.strong",
+      "sys.haptic.down.weak",
+      "sys.haptic.flick",
+      "sys.haptic.flick.light",
+      "sys.haptic.hold",
+      "sys.haptic.infinitelevel",
+      "sys.haptic.long.press",
+      "sys.haptic.mesh.heavy",
+      "sys.haptic.mesh.light",
+      "sys.haptic.mesh.normal",
+      "sys.haptic.motor",
+      "sys.haptic.pickup",
+      "sys.haptic.popup.light",
+      "sys.haptic.popup.normal",
+      "sys.haptic.scroll.edge",
+      "sys.haptic.switch",
+      "sys.haptic.tap.light",
+      "sys.haptic.tap.normal",
+      "sys.haptic.trigger.drawer"
+    ]
+  },
+  "system": {
+    "remove": [],
+    "set": {
+      "ro.system.build.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "ro.system.build.tags": "test-keys",
+      "ro.system.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "ro.build.display.id": "OS4.0.100.1.XLDCNXM Beta",
+      "ro.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "ro.build.tags": "test-keys",
+      "ro.build.flavor": "psyche-user",
+      "ro.build.description": "psyche-user 17 CP2A.260605.016 OS4.0.100.1.XLDCNXM test-keys",
+      "ro.launcher.blur.appLaunch": "1",
+      "ro.build.fingerprint": "Xiaomi/psyche/psyche:17/CP2A.260605.016/OS4.0.100.1.XLDCNXM:user/test-keys",
+      "ro.build.product": "psyche"
+    },
+    "append": [
+      "ro.build.fingerprint",
+      "ro.build.product"
+    ]
+  },
+  "mi_ext": {
+    "remove": [
+      "ro.vendor.s2_reboot_time",
+      "ro.vendor.build.ab_ota_partitions"
+    ],
+    "set": {
+      "ro.product.mod_device": "psyche",
+      "ro.mi.os.version.incremental": "OS4.0.100.1.XLDCNXM Beta",
+      "ro.build.version.incremental": "OS4.0.100.1.XLDCNXM",
+      "persist.sys.smartpower.multitask.sched.support": "true",
+      "persist.vendor.power_telemetry_support": "true"
+    },
+    "append": [
+      "persist.sys.smartpower.multitask.sched.support",
+      "persist.vendor.power_telemetry_support"
+    ]
+  }
+}
